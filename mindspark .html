@@ -1,0 +1,410 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindSpark -- Community AI Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-wrap" aria-hidden>
+        <!-- small inline SVG logo -->
+        <svg viewBox="0 0 64 64" class="logo-svg" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" fill="url(#g)"></circle>
+          <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#00e0ff"/><stop offset="1" stop-color="#8a5cff"/></linearGradient></defs>
+          <path d="M20 34c6-6 12-6 18 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <circle cx="44" cy="18" r="2.3" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MindSpark</h1>
+        <p class="muted">Community • Share • Download</p>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div id="userArea" class="user-area">
+      <!-- dynamic: login/signup buttons OR user info -->
+      <button id="btnShowAuth" class="btn small">Login / Signup</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="modal" aria-hidden="true">
+      <div class="sheet">
+        <button class="close" id="closeAuth">✕</button>
+        <h2 id="authTitle">Login</h2>
+
+        <div id="authForms">
+          <!-- LOGIN FORM -->
+          <form id="loginForm" class="auth-form">
+            <label>Email</label>
+            <input type="email" id="loginEmail" required>
+            <label>Password</label>
+            <input type="password" id="loginPassword" required>
+            <div class="row" style="gap:8px">
+              <button type="submit" class="btn primary">Log In</button>
+              <button type="button" id="switchToSignup" class="btn">Create account</button>
+            </div>
+            <p class="hint">Demo: accounts saved locally only.</p>
+          </form>
+
+          <!-- SIGNUP FORM -->
+          <form id="signupForm" class="auth-form" style="display:none">
+            <label>Display name</label>
+            <input id="signupName" required>
+            <label>Email</label>
+            <input type="email" id="signupEmail" required>
+            <label>Password</label>
+            <input type="password" id="signupPassword" required>
+            <div class="row" style="gap:8px">
+              <button type="submit" class="btn primary">Create Account</button>
+              <button type="button" id="switchToLogin" class="btn">Back to login</button>
+            </div>
+            <p class="hint">No backend -- use this for demo only.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATE POST (only visible when logged in) -->
+    <section id="postArea" class="card hidden">
+      <h3>Publish your AI App</h3>
+      <form id="postForm">
+        <label>Title</label>
+        <input id="postTitle" maxlength="80" required>
+        <label>Short description</label>
+        <textarea id="postDesc" rows="3" maxlength="400" required></textarea>
+        <label>Download / Info link (optional)</label>
+        <input id="postLink" placeholder="https:// or file link">
+        <div class="row" style="gap:8px;margin-top:8px">
+          <button class="btn primary" type="submit">Publish</button>
+          <button class="btn" type="button" id="clearPost">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TOOLS LIST -->
+    <section class="cards-section">
+      <div class="section-head">
+        <h2>Community Apps</h2>
+        <div>
+          <input id="search" placeholder="Search apps, creators, tags..." />
+        </div>
+      </div>
+
+      <div id="postsGrid" class="grid"></div>
+      <p id="noPosts" class="muted center">No apps published yet. Be the first!</p>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    © MindSpark 2025 • Demo (local-only accounts). Use production auth for real site.
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html><style>:root{
+  --bg:#071526;
+  --card:#0b2230;
+  --accent:#00e0ff;
+  --accent2:#8a5cff;
+  --muted:#9bb3bf;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:Inter,system-ui,Arial;
+  background: radial-gradient(900px 400px at 10% 10%, rgba(138,92,255,0.06), transparent 8%), linear-gradient(180deg,#02121a 0%, #061423 60%);
+  color:#e6f7ff;
+  -webkit-font-smoothing:antialiased;
+}
+.topbar{
+  display:flex;align-items:center;padding:12px 18px;gap:16px;position:sticky;top:0;background:rgba(255,255,255,0.02);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,0.03);z-index:40;
+}
+.brand{display:flex;gap:12px;align-items:center}
+.logo-wrap{width:44px;height:44px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));padding:8px;border-radius:10px;box-shadow:0 6px 20px rgba(0,224,255,0.06)}
+.brand h1{font-size:1.05rem;margin:0}
+.muted{color:var(--muted)}
+.spacer{flex:1}
+
+/* buttons */
+.btn{padding:8px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit;cursor:pointer;font-weight:700}
+.btn.small{padding:6px 10px;font-size:0.9rem}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#071526;border:none}
+
+/* container */
+.container{max-width:980px;margin:18px auto;padding:0 16px}
+
+/* modal */
+.modal{position:fixed;inset:0;display:none;place-items:center;background:linear-gradient(rgba(2,6,10,0.6), rgba(2,6,10,0.6));z-index:60;padding:20px}
+.modal .sheet{width:100%;max-width:520px;background:linear-gradient(180deg,#04121a,#071826);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+.close{background:transparent;border:0;color:var(--muted);font-weight:700;float:right}
+
+/* hero / post area */
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);box-shadow:0 8px 24px rgba(0,0,0,0.5)}
+.hidden{display:none}
+
+/* forms */
+label{display:block;margin-top:8px;font-weight:700}
+input[type="text"],input[type="email"],input[type="url"],textarea{
+  width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;margin-top:6px;
+}
+textarea{resize:vertical}
+
+/* sections */
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.section-head input{min-width:200px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.post-card{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);transition:transform .15s}
+.post-card:hover{transform:translateY(-6px)}
+.post-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.avatar{width:38px;height:38px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#02121a;font-weight:800}
+.title{font-weight:800}
+.desc{color:var(--muted);margin-top:8px;font-size:0.92rem}
+.post-actions{display:flex;gap:8px;align-items:center;margin-top:10px}
+.link{color:var(--accent);text-decoration:none;font-weight:700}
+.small-muted{font-size:0.85rem;color:var(--muted)}
+
+/* footer */
+.foot{text-align:center;padding:22px;color:var(--muted);margin-top:18px}
+
+/* utility */
+.row{display:flex;align-items:center}
+.center{text-align:center}
+
+@media(max-width:720px){
+  .section-head{flex-direction:column;align-items:flex-start;gap:8px}
+  .brand h1{font-size:0.95rem}
+}</style><script>// Simple localStorage-based demo auth + posts
+// Keys used: 'ms_users' (array), 'ms_session' (email of logged user), 'ms_posts' (array)
+
+const DOM = {
+  btnShowAuth: document.getElementById('btnShowAuth'),
+  authModal: document.getElementById('authModal'),
+  closeAuth: document.getElementById('closeAuth'),
+  loginForm: document.getElementById('loginForm'),
+  signupForm: document.getElementById('signupForm'),
+  switchToSignup: document.getElementById('switchToSignup'),
+  switchToLogin: document.getElementById('switchToLogin'),
+  authTitle: document.getElementById('authTitle'),
+
+  userArea: document.getElementById('userArea'),
+  postArea: document.getElementById('postArea'),
+  postForm: document.getElementById('postForm'),
+  postsGrid: document.getElementById('postsGrid'),
+  noPosts: document.getElementById('noPosts'),
+  search: document.getElementById('search')
+};
+
+// helpers
+const read = (k) => JSON.parse(localStorage.getItem(k) || '[]');
+const write = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const setSession = (email) => localStorage.setItem('ms_session', email);
+const getSession = () => localStorage.getItem('ms_session') || null;
+const clearSession = () => localStorage.removeItem('ms_session');
+
+function uid() { return '_' + Math.random().toString(36).slice(2,11); }
+
+// --- AUTH UI wiring
+DOM.btnShowAuth.addEventListener('click', ()=> openAuth('login'));
+DOM.closeAuth.addEventListener('click', closeAuth);
+DOM.switchToSignup.addEventListener('click', ()=> toggleAuth('signup'));
+DOM.switchToLogin.addEventListener('click', ()=> toggleAuth('login'));
+
+// toggle between login and signup forms
+function openAuth(mode='login'){
+  DOM.authModal.style.display = 'grid';
+  toggleAuth(mode);
+}
+function closeAuth(){
+  DOM.authModal.style.display = 'none';
+}
+function toggleAuth(mode){
+  if(mode === 'signup'){
+    DOM.signupForm.style.display = 'block';
+    DOM.loginForm.style.display = 'none';
+    DOM.authTitle.textContent = 'Create Account';
+  } else {
+    DOM.signupForm.style.display = 'none';
+    DOM.loginForm.style.display = 'block';
+    DOM.authTitle.textContent = 'Login';
+  }
+}
+
+// --- SIGNUP
+DOM.signupForm.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('signupPassword').value;
+
+  if(!name || !email || !pass){ alert('Fill all fields'); return; }
+
+  let users = read('ms_users');
+  if(users.find(u=>u.email === email)){ alert('Account already exists with this email'); return; }
+
+  users.push({ id: uid(), name, email, pass });
+  write('ms_users', users);
+  setSession(email);
+  closeAuth();
+  updateUI();
+});
+
+// --- LOGIN
+DOM.loginForm.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPassword').value;
+  let users = read('ms_users');
+  const user = users.find(u=>u.email === email && u.pass === pass);
+  if(!user){ alert('Invalid credentials'); return; }
+  setSession(email);
+  closeAuth();
+  updateUI();
+});
+
+// --- LOGOUT button created dynamically
+function logout(){
+  clearSession();
+  updateUI();
+}
+
+// --- POSTS
+DOM.postForm.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const title = document.getElementById('postTitle').value.trim();
+  const desc = document.getElementById('postDesc').value.trim();
+  const link = document.getElementById('postLink').value.trim();
+  const authorEmail = getSession();
+  if(!authorEmail){ alert('Please login to publish'); return; }
+  if(!title || !desc){ alert('Title & description required'); return; }
+  const users = read('ms_users');
+  const author = users.find(u=>u.email === authorEmail);
+  const posts = read('ms_posts');
+  posts.unshift({
+    id: uid(),
+    title, desc, link,
+    authorEmail,
+    authorName: author ? author.name : authorEmail,
+    createdAt: Date.now()
+  });
+  write('ms_posts', posts);
+  DOM.postForm.reset();
+  renderPosts();
+});
+
+// clear post form
+document.getElementById('clearPost').addEventListener('click', ()=>{
+  DOM.postForm.reset();
+});
+
+// --- render posts
+function renderPosts(filter=''){
+  const posts = read('ms_posts');
+  const grid = DOM.postsGrid;
+  grid.innerHTML = '';
+  const filtered = posts.filter(p => {
+    const q = filter.toLowerCase();
+    return p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.authorName.toLowerCase().includes(q);
+  });
+  if(filtered.length === 0){
+    DOM.noPosts.style.display = 'block';
+  } else {
+    DOM.noPosts.style.display = 'none';
+  }
+  filtered.forEach(p => {
+    const el = document.createElement('article');
+    el.className = 'post-card';
+    el.innerHTML = `
+      <div class="post-meta">
+        <div class="avatar">${(p.authorName||'U')[0].toUpperCase()}</div>
+        <div style="flex:1">
+          <div class="title">${escapeHtml(p.title)}</div>
+          <div class="small-muted">by ${escapeHtml(p.authorName)} • ${timeAgo(p.createdAt)}</div>
+        </div>
+      </div>
+      <div class="desc">${escapeHtml(p.desc)}</div>
+      <div class="post-actions">
+        ${p.link ? `<a class="link" href="${escapeAttr(p.link)}" target="_blank" rel="noopener">Open / Download</a>` : ''}
+        ${getSession() === p.authorEmail ? `<button class="btn" data-action="delete" data-id="${p.id}">Delete</button>` : ''}
+      </div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+// delete handler (event delegation)
+DOM.postsGrid.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button[data-action="delete"]');
+  if(!btn) return;
+  const id = btn.dataset.id;
+  if(!confirm('Delete this post?')) return;
+  let posts = read('ms_posts');
+  posts = posts.filter(p => p.id !== id);
+  write('ms_posts', posts);
+  renderPosts(DOM.search.value || '');
+});
+
+// --- search
+DOM.search.addEventListener('input', (e)=>{
+  renderPosts(e.target.value || '');
+});
+
+// update UI based on session
+function updateUI(){
+  const email = getSession();
+  const ua = DOM.userArea;
+  ua.innerHTML = '';
+  if(email){
+    const users = read('ms_users');
+    const me = users.find(u=>u.email === email);
+    const span = document.createElement('div');
+    span.className = 'row';
+    span.innerHTML = `<div style="margin-right:10px" class="small-muted">Hi, ${escapeHtml(me ? me.name : email)}</div>
+      <button class="btn small" id="btnLogout">Logout</button>`;
+    ua.appendChild(span);
+    document.getElementById('btnLogout').addEventListener('click', logout);
+    // show post area
+    DOM.postArea.classList.remove('hidden');
+  } else {
+    ua.innerHTML = `<button id="btnShowAuth" class="btn small">Login / Signup</button>`;
+    document.getElementById('btnShowAuth').addEventListener('click', ()=> openAuth('login'));
+    // hide post area
+    DOM.postArea.classList.add('hidden');
+  }
+  renderPosts(DOM.search.value || '');
+}
+
+// utils
+function timeAgo(ts){
+  const s = Math.floor((Date.now() - ts)/1000);
+  if(s < 60) return `${s}s ago`;
+  const m = Math.floor(s/60);
+  if(m < 60) return `${m}m ago`;
+  const h = Math.floor(m/60);
+  if(h < 24) return `${h}h ago`;
+  const d = Math.floor(h/24);
+  return `${d}d ago`;
+}
+
+function escapeHtml(str=''){
+  return String(str).replace(/[&<>"']/g, (m)=>{
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]);
+  });
+}
+function escapeAttr(s=''){ return escapeHtml(s); }
+
+// initial boot: ensure storage keys exist
+if(!localStorage.getItem('ms_users')) write('ms_users', []);
+if(!localStorage.getItem('ms_posts')) write('ms_posts', []);
+
+updateUI();
+renderPosts();</script>
